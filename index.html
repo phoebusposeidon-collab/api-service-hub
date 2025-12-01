@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Service Hub</title>
+    <style>
+        :root {
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --accent-color: #2c3e50;
+            --accent-hover: #34495e;
+            --border-color: #e9ecef;
+            --error-bg: #fee;
+            --error-text: #c33;
+            --success-bg: #efe;
+            --success-text: #363;
+            --input-bg: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --accent-color: #3498db;
+            --accent-hover: #2980b9;
+            --border-color: #444444;
+            --error-bg: #422;
+            --error-text: #f66;
+            --success-bg: #242;
+            --success-text: #6f6;
+            --input-bg: #3d3d3d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--bg-secondary);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-brand h1 {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+            color: var(--text-primary);
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--border-color);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--text-primary);
+            background-color: var(--border-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: calc(100vh - 80px);
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 3rem 0;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .service-card {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .service-card h3 {
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+            font-size: 1.3rem;
+        }
+
+        .service-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Page Headers */
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h2 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-color);
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-secondary);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Input Groups */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .input-group input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        /* Currency Converter Styles */
+        .converter-form {
+            margin-bottom: 2rem;
+        }
+
+        .currency-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .currency-row .input-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .swap-btn {
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .swap-btn:hover {
+            background: var(--border-color);
+            transform: rotate(180deg) scale(1.1);
+        }
+
+        .convert-btn,
+        .search-btn,
+        .fetch-btn,
+        .generate-btn,
+        .retry-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .convert-btn:hover,
+        .search-btn:hover,
+        .fetch-btn:hover,
+        .generate-btn:hover,
+        .retry-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .retry-btn {
+            background: var(--accent-color);
+            margin-top: 1rem;
+            max-width: 200px;
+        }
+
+        /* Search Bars */
+        .search-container {
+            margin-bottom: 2rem;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .search-input-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .search-bar input {
+            flex: 1;
+            min-height: 60px;
+            font-size: 1.1rem;
+        }
+
+        .search-bar .search-btn {
+            min-width: 140px;
+            min-height: 60px;
+            white-space: nowrap;
+        }
+
+        /* History Suggestions */
+        .suggestions {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .suggestion-item {
+            padding: 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s ease;
+            color: var(--text-primary);
+        }
+
+        .suggestion-item:hover {
+            background-color: var(--border-color);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Result Sections */
+        .result-section {
+            border-top: 2px solid var(--border-color);
+            padding-top: 2.5rem;
+            margin-top: 2rem;
+        }
+
+        .result-placeholder {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            border: 2px dashed var(--border-color);
+        }
+
+        /* Weather Results */
+        .weather-result {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .weather-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .temperature {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .weather-description {
+            font-size: 1.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .location {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .weather-detail {
+            background: var(--bg-primary);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .weather-detail strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .weather-detail div {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Currency Results */
+        .conversion-result {
+            text-align: center;
+            padding: 2.5rem;
+            background: var(--bg-primary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .conversion-amount {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 1rem;
+        }
+
+        .exchange-rate {
+            font-size: 1.4rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* User Profile Results */
+        .user-profile {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .user-avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            border: 6px solid var(--border-color);
+            object-fit: cover;
+        }
+
+        .user-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .user-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .user-detail {
+            background: var(--bg-primary);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Dog Results */
+        .dog-result {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .dog-image {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            object-fit: cover;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Error Messages */
+        .error-message {
+            background: var(--error-bg);
+            color: var(--error-text);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid var(--error-text);
+            margin: 1rem 0;
+        }
+
+        .success-message {
+            background: var(--success-bg);
+            color: var(--success-text);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid var(--success-text);
+            margin: 1rem 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .nav-links {
+                gap: 0.5rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .nav-link {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.9rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .currency-row {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .swap-btn {
+                align-self: center;
+                margin: 0;
+                transform: rotate(90deg);
+            }
+
+            .swap-btn:hover {
+                transform: rotate(270deg) scale(1.1);
+            }
+
+            .search-bar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .search-bar .search-btn {
+                min-width: 100%;
+            }
+
+            .weather-details {
+                grid-template-columns: 1fr;
+            }
+
+            .user-details {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .page-header h2 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-brand h1 {
+                font-size: 1.3rem;
+            }
+            
+            .temperature {
+                font-size: 2.5rem;
+            }
+            
+            .conversion-amount {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1>API Service Hub</h1>
+                <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode">🌙</button>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#weather" class="nav-link">Weather API</a></li>
+                <li><a href="#currency" class="nav-link">Currency API</a></li>
+                <li><a href="#random-user" class="nav-link">Random User API</a></li>
+                <li><a href="#dog" class="nav-link">Dog API</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <!-- Home Section -->
+        <section id="home" class="page active">
+            <div class="hero">
+                <h2>Welcome to API Service Hub</h2>
+                <p>Your gateway to powerful web services and APIs</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card" data-target="#weather">
+                    <h3>🌤️ Weather API</h3>
+                    <p>Get current weather information for any city worldwide</p>
+                </div>
+                <div class="service-card" data-target="#currency">
+                    <h3>💱 Currency API</h3>
+                    <p>Convert between currencies with real-time exchange rates</p>
+                </div>
+                <div class="service-card" data-target="#random-user">
+                    <h3>👤 Random User API</h3>
+                    <p>Generate random user profiles for testing and development</p>
+                </div>
+                <div class="service-card" data-target="#dog">
+                    <h3>🐶 Dog API</h3>
+                    <p>Get random dog images to brighten your day</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Weather API Section -->
+        <section id="weather" class="page">
+            <div class="page-header">
+                <h2>🌤️ Weather API</h2>
+                <p>Get current weather information for any city</p>
+            </div>
+            <div class="card">
+                <div class="search-container">
+                    <div class="search-bar">
+                        <div class="search-input-container">
+                            <input 
+                                type="text" 
+                                id="city-input" 
+                                placeholder="Enter city name (e.g., London, New York, Tokyo, Paris)"
+                                autocomplete="off"
+                            >
+                            <div class="suggestions" id="city-suggestions" style="display: none;"></div>
+                        </div>
+                        <button class="search-btn" id="get-weather">Get Weather</button>
+                    </div>
+                </div>
+                
+                <div class="loading" id="weather-loading">
+                    <div class="spinner"></div>
+                    <p>Getting weather data from Weatherstack...</p>
+                </div>
+                
+                <div class="result-section" id="weather-result">
+                    <div class="result-placeholder">
+                        <p>Enter a city name above to see real weather information</p>
+                        <p style="margin-top: 1rem; font-size: 1rem;">Try: London, New York, Tokyo, Paris, Berlin</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Currency Converter Section -->
+        <section id="currency" class="page">
+            <div class="page-header">
+                <h2>💱 Currency Converter API</h2>
+                <p>Convert between different currencies using live exchange rates</p>
+            </div>
+            <div class="card">
+                <div class="converter-form">
+                    <div class="input-group">
+                        <label for="amount">Amount to Convert</label>
+                        <input type="number" id="amount" placeholder="Enter amount" value="100" min="0" step="0.01">
+                    </div>
+                    
+                    <div class="currency-row">
+                        <div class="input-group">
+                            <label for="from-currency">From Currency</label>
+                            <select id="from-currency">
+                                <option value="USD">USD - US Dollar</option>
+                                <option value="EUR">EUR - Euro</option>
+                                <option value="GBP">GBP - British Pound</option>
+                                <option value="JPY">JPY - Japanese Yen</option>
+                                <option value="CAD">CAD - Canadian Dollar</option>
+                                <option value="AUD">AUD - Australian Dollar</option>
+                                <option value="PHP">PHP - Philippine Peso</option>
+                                <option value="INR">INR - Indian Rupee</option>
+                                <option value="CNY">CNY - Chinese Yuan</option>
+                            </select>
+                        </div>
+                        
+                        <button class="swap-btn" id="swap-currencies" title="Swap currencies">⇄</button>
+                        
+                        <div class="input-group">
+                            <label for="to-currency">To Currency</label>
+                            <select id="to-currency">
+                                <option value="EUR">EUR - Euro</option>
+                                <option value="USD">USD - US Dollar</option>
+                                <option value="GBP">GBP - British Pound</option>
+                                <option value="JPY">JPY - Japanese Yen</option>
+                                <option value="CAD">CAD - Canadian Dollar</option>
+                                <option value="AUD">AUD - Australian Dollar</option>
+                                <option value="PHP">PHP - Philippine Peso</option>
+                                <option value="INR">INR - Indian Rupee</option>
+                                <option value="CNY">CNY - Chinese Yuan</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button class="convert-btn" id="convert-currency">Convert Currency</button>
+                </div>
+                
+                <div class="loading" id="currency-loading">
+                    <div class="spinner"></div>
+                    <p>Getting latest exchange rates...</p>
+                </div>
+                
+                <div class="result-section" id="currency-result">
+                    <div class="result-placeholder">
+                        <p>Enter an amount and select currencies to see conversion results</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Random User API Section -->
+        <section id="random-user" class="page">
+            <div class="page-header">
+                <h2>👤 Random User API</h2>
+                <p>Generate random user profiles for testing and development</p>
+            </div>
+            <div class="card">
+                <button class="generate-btn" id="generate-user">Generate Random User</button>
+                
+                <div class="loading" id="user-loading">
+                    <div class="spinner"></div>
+                    <p>Generating user profile...</p>
+                </div>
+                
+                <div class="result-section" id="user-result">
+                    <div class="result-placeholder">
+                        <p>Click the button above to generate a random user profile</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dog API Section -->
+        <section id="dog" class="page">
+            <div class="page-header">
+                <h2>🐶 Dog API</h2>
+                <p>Get random dog images to brighten your day</p>
+            </div>
+            <div class="card">
+                <button class="generate-btn" id="generate-dog">Get Random Dog Image</button>
+                
+                <div class="loading" id="dog-loading">
+                    <div class="spinner"></div>
+                    <p>Finding a cute dog for you...</p>
+                </div>
+                
+                <div class="result-section" id="dog-result">
+                    <div class="result-placeholder">
+                        <p>Click the button above to see a random dog image</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // API Configuration
+        const API_KEYS = {
+            WEATHER: '282428dabf87e0ea68cecc3150f96552',
+            CURRENCY: '2b2a03935ecc3d6042750f95'
+        };
+
+        // Data Persistence
+        const STORAGE_KEYS = {
+            THEME: 'apiHub_theme',
+            WEATHER_HISTORY: 'apiHub_weatherHistory',
+            CURRENCY_PREFERENCES: 'apiHub_currencyPrefs'
+        };
+
+        // Popular cities for suggestions
+        const POPULAR_CITIES = [
+            "London", "New York", "Tokyo", "Paris", "Berlin",
+            "Madrid", "Rome", "Moscow", "Beijing", "Sydney",
+            "Toronto", "Dubai", "Singapore", "Seoul", "Mumbai",
+            "Los Angeles", "Chicago", "Miami", "San Francisco", "Boston"
+        ];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            initializeTheme();
+            initializeNavigation();
+            initializeEventListeners();
+            initializeCitySuggestions();
+            loadUserPreferences();
+        }
+
+        // 1. DARK MODE IMPLEMENTATION
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
+            setTheme(savedTheme);
+            
+            document.getElementById('theme-toggle').addEventListener('click', function() {
+                const currentTheme = document.body.getAttribute('data-theme') || 'light';
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                setTheme(newTheme);
+            });
+        }
+
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            localStorage.setItem(STORAGE_KEYS.THEME, theme);
+            
+            const themeToggle = document.getElementById('theme-toggle');
+            themeToggle.textContent = theme === 'light' ? '🌙' : '☀️';
+            themeToggle.title = `Switch to ${theme === 'light' ? 'dark' : 'light'} mode`;
+        }
+
+        // 2. CITY SUGGESTIONS
+        function initializeCitySuggestions() {
+            const cityInput = document.getElementById('city-input');
+            const suggestions = document.getElementById('city-suggestions');
+
+            cityInput.addEventListener('input', function() {
+                const value = this.value.toLowerCase();
+                if (value.length < 2) {
+                    suggestions.style.display = 'none';
+                    return;
+                }
+
+                const filteredCities = POPULAR_CITIES.filter(city => 
+                    city.toLowerCase().includes(value)
+                );
+
+                if (filteredCities.length > 0) {
+                    suggestions.innerHTML = filteredCities.map(city => 
+                        `<div class="suggestion-item" data-city="${city}">${city}</div>`
+                    ).join('');
+                    suggestions.style.display = 'block';
+                } else {
+                    suggestions.style.display = 'none';
+                }
+            });
+
+            // Handle suggestion clicks
+            suggestions.addEventListener('click', function(e) {
+                if (e.target.classList.contains('suggestion-item')) {
+                    cityInput.value = e.target.getAttribute('data-city');
+                    suggestions.style.display = 'none';
+                    document.getElementById('get-weather').click();
+                }
+            });
+
+            // Hide suggestions when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!cityInput.contains(e.target) && !suggestions.contains(e.target)) {
+                    suggestions.style.display = 'none';
+                }
+            });
+        }
+
+        // 3. DATA PERSISTENCE
+        function loadUserPreferences() {
+            // Load currency preferences
+            const currencyPrefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENCY_PREFERENCES) || '{}');
+            if (currencyPrefs.fromCurrency) {
+                document.getElementById('from-currency').value = currencyPrefs.fromCurrency;
+            }
+            if (currencyPrefs.toCurrency) {
+                document.getElementById('to-currency').value = currencyPrefs.toCurrency;
+            }
+            if (currencyPrefs.amount) {
+                document.getElementById('amount').value = currencyPrefs.amount;
+            }
+        }
+
+        function saveCurrencyPreferences(fromCurrency, toCurrency, amount) {
+            const prefs = { fromCurrency, toCurrency, amount };
+            localStorage.setItem(STORAGE_KEYS.CURRENCY_PREFERENCES, JSON.stringify(prefs));
+        }
+
+        function saveWeatherHistory(city) {
+            let history = JSON.parse(localStorage.getItem(STORAGE_KEYS.WEATHER_HISTORY) || '[]');
+            history = history.filter(item => item.toLowerCase() !== city.toLowerCase());
+            history.unshift(city);
+            history = history.slice(0, 10);
+            localStorage.setItem(STORAGE_KEYS.WEATHER_HISTORY, JSON.stringify(history));
+        }
+
+        // 4. ENHANCED ERROR HANDLING
+        function showError(elementId, message, showRetry = false, retryFunction = null) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `
+                <div class="error-message">
+                    <p>${message}</p>
+                    ${showRetry ? `<button class="retry-btn" onclick="${retryFunction}">Try Again</button>` : ''}
+                </div>
+            `;
+        }
+
+        function showLoading(loadingId, show = true) {
+            const loading = document.getElementById(loadingId);
+            loading.style.display = show ? 'block' : 'none';
+        }
+
+        function hideAllLoading() {
+            document.querySelectorAll('.loading').forEach(loading => {
+                loading.style.display = 'none';
+            });
+        }
+
+        // 5. NAVIGATION
+        function initializeNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page');
+            const serviceCards = document.querySelectorAll('.service-card');
+
+            function navigateToPage(pageId) {
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                    if (page.id === pageId) {
+                        page.classList.add('active');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${pageId}`) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                window.location.hash = pageId;
+                hideAllLoading();
+            }
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetPage = this.getAttribute('href').substring(1);
+                    navigateToPage(targetPage);
+                });
+            });
+            
+            serviceCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const targetPage = this.getAttribute('data-target').substring(1);
+                    navigateToPage(targetPage);
+                });
+            });
+
+            // Handle initial page load
+            const hash = window.location.hash.substring(1);
+            const validPages = ['home', 'weather', 'currency', 'random-user', 'dog'];
+            if (hash && validPages.includes(hash)) {
+                navigateToPage(hash);
+            } else {
+                navigateToPage('home');
+            }
+
+            window.addEventListener('hashchange', function() {
+                const hash = window.location.hash.substring(1);
+                navigateToPage(hash);
+            });
+        }
+
+        // 6. EVENT LISTENERS
+        function initializeEventListeners() {
+            // Currency swap
+            document.getElementById('swap-currencies').addEventListener('click', function() {
+                const fromCurrency = document.getElementById('from-currency');
+                const toCurrency = document.getElementById('to-currency');
+                const fromValue = fromCurrency.value;
+                const toValue = toCurrency.value;
+                
+                fromCurrency.value = toValue;
+                toCurrency.value = fromValue;
+                
+                saveCurrencyPreferences(
+                    fromCurrency.value,
+                    toCurrency.value,
+                    document.getElementById('amount').value
+                );
+            });
+
+            // Weather API
+            document.getElementById('get-weather').addEventListener('click', function() {
+                const city = document.getElementById('city-input').value.trim();
+                if (!city) {
+                    showError('weather-result', 'Please enter a city name', false);
+                    return;
+                }
+                getWeatherData(city);
+            });
+
+            // Currency API
+            document.getElementById('convert-currency').addEventListener('click', function() {
+                const amount = document.getElementById('amount').value;
+                const fromCurrency = document.getElementById('from-currency').value;
+                const toCurrency = document.getElementById('to-currency').value;
+                
+                if (!amount || amount <= 0) {
+                    showError('currency-result', 'Please enter a valid amount', false);
+                    return;
+                }
+                
+                saveCurrencyPreferences(fromCurrency, toCurrency, amount);
+                convertCurrency(amount, fromCurrency, toCurrency);
+            });
+
+            // Random User API
+            document.getElementById('generate-user').addEventListener('click', function() {
+                getRandomUser();
+            });
+
+            // Dog API
+            document.getElementById('generate-dog').addEventListener('click', function() {
+                getRandomDog();
+            });
+
+            // Enter key support
+            document.getElementById('city-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('get-weather').click();
+                }
+            });
+
+            document.getElementById('amount').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('convert-currency').click();
+                }
+            });
+        }
+
+        // 7. WEATHER API - USING WEATHERSTACK API
+        async function getWeatherData(city) {
+            showLoading('weather-loading', true);
+            const resultDiv = document.getElementById('weather-result');
+            resultDiv.innerHTML = '';
+
+            try {
+                // Use Weatherstack API with your key
+                const response = await fetch(
+                    `https://api.weatherstack.com/current?access_key=${API_KEYS.WEATHER}&query=${encodeURIComponent(city)}`
+                );
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    if (data.success !== false) {
+                        saveWeatherHistory(city);
+                        displayWeatherResult(data);
+                    } else {
+                        throw new Error(data.error.info || 'Weather service unavailable');
+                    }
+                } else {
+                    throw new Error('Weather service unavailable');
+                }
+                
+            } catch (error) {
+                console.error('Weather API Error:', error);
+                showError('weather-result', 
+                    `Unable to fetch weather data: ${error.message}`, 
+                    true, 
+                    `getWeatherData('${city}')`
+                );
+            } finally {
+                showLoading('weather-loading', false);
+            }
+        }
+
+        function displayWeatherResult(weatherData) {
+            const resultDiv = document.getElementById('weather-result');
+            
+            // Extract data from Weatherstack response
+            const current = weatherData.current;
+            const location = weatherData.location;
+            
+            // Weather icons mapping
+            const weatherIcons = {
+                'Sunny': '☀️', 'Clear': '☀️', 'Partly cloudy': '⛅', 'Cloudy': '☁️', 
+                'Overcast': '☁️', 'Light rain': '🌦️', 'Moderate rain': '🌧️', 
+                'Heavy rain': '⛈️', 'Light snow': '🌨️', 'Moderate snow': '❄️', 
+                'Heavy snow': '❄️', 'Thunderstorm': '⛈️', 'Fog': '🌫️', 'Mist': '🌫️'
+            };
+            
+            const description = current.weather_descriptions[0];
+            const icon = weatherIcons[description] || '🌤️';
+            
+            resultDiv.innerHTML = `
+                <div class="weather-result">
+                    <div class="weather-icon">${icon}</div>
+                    <div class="temperature">${current.temperature}°C</div>
+                    <div class="weather-description">${description}</div>
+                    <div class="location">${location.name}, ${location.country}</div>
+                    
+                    <div class="weather-details">
+                        <div class="weather-detail">
+                            <strong>Feels Like</strong>
+                            <div>${current.feelslike}°C</div>
+                        </div>
+                        <div class="weather-detail">
+                            <strong>Humidity</strong>
+                            <div>${current.humidity}%</div>
+                        </div>
+                        <div class="weather-detail">
+                            <strong>Wind</strong>
+                            <div>${current.wind_speed} km/h</div>
+                        </div>
+                        <div class="weather-detail">
+                            <strong>Pressure</strong>
+                            <div>${current.pressure} hPa</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <em>Powered by Weatherstack</em>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 8. CURRENCY API - WORKING WITH LIVE DATA
+        async function convertCurrency(amount, fromCurrency, toCurrency) {
+            showLoading('currency-loading', true);
+            const resultDiv = document.getElementById('currency-result');
+            resultDiv.innerHTML = '';
+
+            try {
+                const response = await fetch(`https://api.exchangerate-api.com/v4/latest/${fromCurrency}`);
+                
+                if (!response.ok) {
+                    throw new Error(`Network error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (!data.rates || !data.rates[toCurrency]) {
+                    throw new Error('Currency not supported');
+                }
+                
+                const exchangeRate = data.rates[toCurrency];
+                const convertedAmount = (amount * exchangeRate).toFixed(2);
+                
+                displayCurrencyResult(amount, fromCurrency, convertedAmount, toCurrency, exchangeRate);
+                
+            } catch (error) {
+                showError('currency-result', 
+                    `Conversion failed: ${error.message}`, 
+                    true, 
+                    `convertCurrency(${amount}, '${fromCurrency}', '${toCurrency}')`
+                );
+            } finally {
+                showLoading('currency-loading', false);
+            }
+        }
+
+        // 9. RANDOM USER API
+        async function getRandomUser() {
+            showLoading('user-loading', true);
+            const resultDiv = document.getElementById('user-result');
+            resultDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('https://randomuser.me/api/');
+                
+                if (!response.ok) {
+                    throw new Error(`Network error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                const user = data.results[0];
+                
+                displayUserResult(user);
+                
+            } catch (error) {
+                showError('user-result', 
+                    `Failed to generate user: ${error.message}`, 
+                    true, 
+                    'getRandomUser()'
+                );
+            } finally {
+                showLoading('user-loading', false);
+            }
+        }
+
+        // 10. DOG API
+        async function getRandomDog() {
+            showLoading('dog-loading', true);
+            const resultDiv = document.getElementById('dog-result');
+            resultDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('https://dog.ceo/api/breeds/image/random');
+                
+                if (!response.ok) {
+                    throw new Error(`Network error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                displayDogResult(data.message);
+                
+            } catch (error) {
+                showError('dog-result', 
+                    `Failed to fetch dog image: ${error.message}`, 
+                    true, 
+                    'getRandomDog()'
+                );
+            } finally {
+                showLoading('dog-loading', false);
+            }
+        }
+
+        // Display functions
+        function displayCurrencyResult(amount, fromCurrency, convertedAmount, toCurrency, exchangeRate) {
+            const resultDiv = document.getElementById('currency-result');
+            resultDiv.innerHTML = `
+                <div class="conversion-result">
+                    <div class="conversion-amount">${convertedAmount} ${toCurrency}</div>
+                    <div class="exchange-rate">
+                        ${amount} ${fromCurrency} = ${convertedAmount} ${toCurrency}
+                    </div>
+                    <div style="margin-top: 1rem; color: var(--text-secondary); font-size: 1rem;">
+                        Exchange Rate: 1 ${fromCurrency} = ${exchangeRate.toFixed(4)} ${toCurrency}
+                    </div>
+                    <div style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <em>Live rates from ExchangeRate-API</em>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayUserResult(user) {
+            const resultDiv = document.getElementById('user-result');
+            resultDiv.innerHTML = `
+                <div class="user-profile">
+                    <img src="${user.picture.large}" alt="User Avatar" class="user-avatar">
+                    <div class="user-name">${user.name.first} ${user.name.last}</div>
+                    <div style="color: var(--text-secondary); margin-bottom: 1rem;">${user.email}</div>
+                    
+                    <div class="user-details">
+                        <div class="user-detail">
+                            <strong>Phone</strong>
+                            <div>${user.phone}</div>
+                        </div>
+                        <div class="user-detail">
+                            <strong>Location</strong>
+                            <div>${user.location.city}, ${user.location.country}</div>
+                        </div>
+                        <div class="user-detail">
+                            <strong>Age</strong>
+                            <div>${user.dob.age}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayDogResult(imageUrl) {
+            const resultDiv = document.getElementById('dog-result');
+            resultDiv.innerHTML = `
+                <div class="dog-result">
+                    <img src="${imageUrl}" alt="Random Dog" class="dog-image" onerror="this.style.display='none'">
+                    <div style="margin-top: 1.5rem;">
+                        <button class="generate-btn" onclick="getRandomDog()">🐶 Another Dog Please!</button>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
